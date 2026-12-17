@@ -3,8 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Luyện Tập"><meta name="theme-color" content="#f5f5f7">
 <title>Luyện Tập</title>
-<style>
-:root{color-scheme:light;--c1:#ffffff;--c2:#eef0f6;--ln:#e4e6ee;--tx:#14161f}
+<style>:root{color-scheme:light;--c1:#ffffff;--c2:#eef0f6;--ln:#e4e6ee;--tx:#14161f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
 body{color:var(--tx);font:16px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
 main{margin:auto;padding:12px 16px}
@@ -85,14 +84,10 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .big{font-size:88px;text-align:center;line-height:1.05;margin:6px 0 16px}
 .ph{text-align:center;font-size:20px;font-weight:700;color:var(--ex);min-height:28px}
 #lt{color:var(--ex)}
-#live.lock{background:#000}
-#live.lock .lw>:not(.lk){opacity:0;pointer-events:none}
 #cd{display:none;position:absolute;inset:0;background:#f3f4f8ee;place-items:center;font:800 150px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ex);z-index:2}
 #toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:#14161f;color:#fff;padding:12px 18px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .seg .on{background:#fff}
-#live.lock{--tx:#fff}
-#live.lock .lk{background:#222;color:#fff}
 body{background:var(--mesh) fixed,#eef0f8;letter-spacing:-.005em}
 #sheet,#live{background:var(--mesh),#eef0f8}
 h1{font-weight:800;letter-spacing:-.03em}
@@ -202,10 +197,6 @@ nav button{font-size:11px;padding:8px 0;font-weight:600}
 .ht small{font-weight:700}
 .bd{font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;background:var(--c2);color:var(--sub)}
 :root[data-theme=dark] .ht{box-shadow:none}
-.ys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
-.ys div{background:var(--c1);border-radius:18px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 24px -14px rgba(0,0,0,.18)}
-.ys b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.ys small{color:var(--sub);font-weight:600}
 .chips button{min-width:52px;font-weight:700;padding:9px 16px}
 .chips .on{background:var(--tx);color:var(--bg)}
 .fpl{display:grid;gap:10px;margin-bottom:12px}
@@ -527,7 +518,8 @@ const ageFrom=dob=>{const[y,m,d]=dob.split('-').map(Number),n=new Date();let a=n
 const wheelEl=(id,mn,mx,st,val,blank)=>{const dec=st<1,vs=blank?[0]:[];for(let k=0;mn+k*st<=mx+1e-9;k++)vs.push(+(mn+k*st).toFixed(2));let s=vs.findIndex(v=>v>=val-1e-6);if(s<0)s=vs.length-1;
  return`<div class="wv"><div class="wl" data-f="${id}" data-i="${s}">${vs.map(v=>`<div data-v="${v}">${blank&&v==0?'—':dec?v.toFixed(1).replace('.',','):v}</div>`).join('')}</div></div><input type="hidden" id="${id}" value="${vs[s]}">`};
 function wsync(){document.querySelectorAll('[data-sh]').forEach(s=>{const[id,suf]=s.dataset.sh.split('|'),h=document.getElementById(id);if(!h)return;const v=+h.value;s.textContent=v?String(v).replace('.',',')+(suf||''):'—'});
- const dd=document.getElementById('f_dd'),dm=document.getElementById('f_dm'),dy=document.getElementById('f_dy'),s=document.getElementById('dobsh');if(s&&dd)s.textContent=+dy.value?p2(+dd.value)+'/'+p2(+dm.value)+'/'+dy.value:'Chưa chọn'}
+ const dd=document.getElementById('f_dd'),dm=document.getElementById('f_dm'),dy=document.getElementById('f_dy'),s=document.getElementById('dobsh');if(s&&dd)s.textContent=+dy.value?p2(+dd.value)+'/'+p2(+dm.value)+'/'+dy.value:'Chưa chọn';
+ const ag=document.getElementById('f_age');if(ag&&dy&&+dy.value){const a=ageFrom(dy.value+'-'+p2(+dm.value)+'-'+p2(+dd.value)),h=document.getElementById('agesh');ag.value=a;if(h)h.textContent=a>=0?a+' tuổi':'—'}}
 function initWheels(){document.querySelectorAll('.wl').forEach(el=>{const h=document.getElementById(el.dataset.f);let cur=+el.dataset.i;el.children[cur]?.classList.add('sel');
  const mark=()=>{if(!el.offsetParent)return;const i=Math.max(0,Math.min(el.children.length-1,Math.round(el.scrollTop/40)));if(i==cur)return;el.children[cur]?.classList.remove('sel');el.children[i].classList.add('sel');cur=i;el.dataset.i=i;if(h)h.value=el.children[i].dataset.v;wsync()};
  el.scrollTop=cur*40;el.addEventListener('scroll',mark,{passive:true});el.addEventListener('click',e=>{const c=e.target.closest('div');if(c&&c.parentNode==el)el.scrollTo({top:[...el.children].indexOf(c)*40,behavior:'smooth'})})});wsync()}
@@ -536,10 +528,10 @@ const meForm=()=>{const u=me(),[dy,dm,dd]=(u.dob||'').split('-').map(Number),Y=n
 return`<label class="nf"><span>Họ và tên</span><input id="f_name" type="text" maxlength="30" autocomplete="off" placeholder="Ví dụ: Nguyễn Văn An" value="${esc(u.name)}"></label>
 <div class="gt" style="margin:14px 4px 6px">Giới tính</div><div class="seg" id="sexseg"><input type="hidden" id="f_sex" value="${u.sex||''}">${[['m','Nam'],['f','Nữ'],['o','Khác']].map(([v,t])=>`<button style="flex:1" class="${u.sex==v?'on':''}" data-a="sex" data-v="${v}">${t}</button>`).join('')}</div>
 <div class="gt" style="margin:14px 4px 8px">Chỉ số cơ thể</div><div class="fpl">${prow('dob','<span>Ngày sinh</span>','id="dobsh"',`<div class="wr"><div class="wb"><small>Ngày</small>${wheelEl('f_dd',1,31,1,dd||1)}</div><div class="wb"><small>Tháng</small>${wheelEl('f_dm',1,12,1,dm||1)}</div><div class="wb"><small>Năm</small>${wheelEl('f_dy',Y-100,Y-5,1,dy||0,1)}</div></div>`)}
-${prow('age','<span>Tuổi</span>','data-sh="f_age| tuổi"',wheelEl('f_age',5,100,1,u.age||30))}
+<div class="pr"><div class="ph0"><span>Tuổi</span><b id="agesh">${u.age||30} tuổi</b></div><input type="hidden" id="f_age" value="${u.age||30}"></div>
 ${prow('cm','<span>Chiều cao</span>','data-sh="f_cm| cm"',wheelEl('f_cm',90,250,1,u.cm||0,1))}
 ${prow('kg','<span>Cân nặng</span>','data-sh="f_kg| kg"',wheelEl('f_kg',20,250,.1,u.kg||60))}</div>
-<div class="sub" style="margin:0 4px 4px">Chạm vào từng dòng để mở bánh xe chọn. Nếu chọn năm sinh, tuổi sẽ tự tính theo ngày sinh.</div><button class="pri" style="width:100%;margin-top:10px" data-a="saveme">Lưu</button>`};
+<div class="sub" style="margin:0 4px 4px">Chạm vào ngày sinh, chiều cao hoặc cân nặng để chọn. Tuổi tự tính theo ngày sinh, không sửa tay được.</div><button class="pri" style="width:100%;margin-top:10px" data-a="saveme">Lưu</button>`};
 const goalForm=()=>{const u=me(),g=G(u),PIN='<path d="M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>';
 const goal=(k,n,un,v,c,d,mn,mx,st)=>prow(k,`<span class="row" style="gap:10px"><span class="gi sm" style="background:linear-gradient(145deg,${c},${c}cc);color:#fff"><svg viewBox="0 0 24 24">${d}</svg></span><span>${n}</span></span>`,`data-sh="f_${k}|${un}"`,wheelEl('f_'+k,mn,mx,st,v));
 return`<div class="fpl">${goal('gk','Di chuyển',' kcal',g.gk,C.mv,IC[6],50,3000,10)}${goal('gm','Tập luyện',' phút',g.gm,C.gn,IC[4],5,300,5)}${goal('gd','Quãng đường',' km',g.gd,C.st,PIN,.5,50,.5)}${goal('gw','Số buổi tập',' buổi/tuần',g.gw,C.ex,IC[8],1,14,1)}${goal('gwa','Nước uống',' ml',g.gwa,C.st,'<path d="M12 3c3 4.5 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-6.5 6-11z"/>',500,6000,100)}</div><div class="sub" style="margin:0 4px 4px">Chạm vào từng dòng để mở bánh xe chọn.</div><button class="pri" style="width:100%;margin-top:10px" data-a="savegoal">Lưu</button>`};
@@ -885,7 +877,8 @@ A.dshare=()=>{const d=new Date(ui.rdt),g=G(me()),o=byDay()[d.toDateString()]||{k
  const url=c.toDataURL('image/png');c.toBlob(b=>shot=new File([b],'luyen-tap.png',{type:'image/png'}));
  modal('Chia sẻ',`<img src="${url}" alt="Ảnh tổng kết ngày" style="width:100%;border-radius:16px"><button class="pri" style="margin-top:12px" data-a="dsend">Chia sẻ</button><button style="margin-top:8px" data-a="dsave">Tải ảnh về</button>`)};
 A.dsave=()=>dl(shot.name,shot,shot.type);
-const tile1=u=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u;setTimeout(()=>ok(null),4000)});
+const TILES=(z,x,y)=>[`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`];
+const tile1=us=>new Promise(ok=>{let n=0;const go=()=>{if(n>=us.length)return ok(null);const i=new Image(),t=setTimeout(()=>{i.onload=i.onerror=null;go()},5000);i.crossOrigin='anonymous';i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);go()};i.src=us[n++]};go()});
 const showShot=c=>{c.toBlob(b=>{shot=new File([b],'luyen-tap.png',{type:'image/png'});modal('Chia sẻ',`<img src="${c.toDataURL()}" alt="Ảnh chia sẻ buổi tập" style="width:100%;border-radius:18px;box-shadow:0 18px 36px -12px rgba(0,0,0,.6)"><button class="pri" style="margin-top:16px" data-a="dsend">Chia sẻ</button><button style="margin-top:10px" data-a="dsave">Tải ảnh về</button>`)})};
 async function workoutShot(x){
  const c=document.createElement('canvas'),k=c.getContext('2d');const sp=(x.splits||[]).slice(0,12);c.width=1080;c.height=1900+(sp.length?90+sp.length*56:0);
@@ -896,12 +889,12 @@ async function workoutShot(x){
   const mx=(lon,z)=>(lon+180)/360*256*2**z,my=(lat,z)=>(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*256*2**z;
   let z=17,X,Y;do{X=g.map(p=>mx(p[1],z));Y=g.map(p=>my(p[0],z))}while((Math.max(...X)-Math.min(...X)>860||Math.max(...Y)-Math.min(...Y)>520)&&--z>2);
   const ox=(Math.max(...X)+Math.min(...X))/2-540,oy=(Math.max(...Y)+Math.min(...Y))/2-350,jobs=[];
-  for(let i=Math.floor(ox/256);i<=Math.floor((ox+1080)/256);i++)for(let j=Math.floor(oy/256);j<=Math.floor((oy+850)/256);j++)jobs.push(tile1(`https://a.basemaps.cartocdn.com/dark_all/${z}/${i}/${j}.png`).then(im=>{if(im){k.drawImage(im,i*256-ox,j*256-oy,256,256);credit=1}}));
+  for(let i=Math.floor(ox/256);i<=Math.floor((ox+1080)/256);i++)for(let j=Math.floor(oy/256);j<=Math.floor((oy+850)/256);j++)jobs.push(tile1(TILES(z,i,j)).then(im=>{if(im){k.filter='invert(1) hue-rotate(180deg) brightness(.9) saturate(.6)';k.drawImage(im,i*256-ox,j*256-oy,256,256);k.filter='none';credit=1}}));
   await Promise.all(jobs);
   k.lineCap=k.lineJoin='round';k.strokeStyle='#ffd60a';k.lineWidth=14;k.shadowColor='#ffd60a';k.shadowBlur=18;k.beginPath();X.forEach((v,i)=>k[i?'lineTo':'moveTo'](v-ox,Y[i]-oy));k.stroke();k.shadowBlur=0;
   [[0,'#34c759'],[g.length-1,'#ff453a']].forEach(([i,col])=>{k.fillStyle=col;k.strokeStyle='#fff';k.lineWidth=5;k.beginPath();k.arc(X[i]-ox,Y[i]-oy,19,0,7);k.fill();k.stroke()})}
  const fade=k.createLinearGradient(0,600,0,850);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'#000');k.fillStyle=fade;k.fillRect(0,600,1080,251);
- if(credit)txt('© OpenStreetMap, © CARTO',700,40,22,'#8e8e93',500);
+ if(credit)txt('© OpenStreetMap',700,40,22,'#8e8e93',500);
  const e=new Date(x.at),b=new Date(x.at-(x.el||x.sec)*1e3),hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
  txt('Luyện Tập',80,800,36,'#a4ff2f');txt(x.type,80,890,82,'#fff',800);
  if(x.km>0)txt(N(x.km,2)+' km',80,975,72,'#a4ff2f',800);
@@ -924,20 +917,23 @@ async function mapInto(x){const g=x?.geo||[],svg=$('#sb svg[viewBox="-10 -10 300
  const mx=(o,z)=>(o+180)/360*256*2**z,my=(a,z)=>(1-Math.asinh(Math.tan(a*Math.PI/180))/Math.PI)/2*256*2**z;let z=17,X,Y;
  do{X=g.map(p=>mx(p[1],z));Y=g.map(p=>my(p[0],z))}while((Math.max(...X)-Math.min(...X)>W-100||Math.max(...Y)-Math.min(...Y)>H-100)&&--z>2);
  const ox=(Math.max(...X)+Math.min(...X)-W)/2,oy=(Math.max(...Y)+Math.min(...Y)-H)/2,jobs=[];let got=0;
- for(let i=Math.floor(ox/256);i<=Math.floor((ox+W)/256);i++)for(let j=Math.floor(oy/256);j<=Math.floor((oy+H)/256);j++)jobs.push(tile1(`https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${i}/${j}.png`).then(im=>{if(im){k.drawImage(im,i*256-ox,j*256-oy,256,256);got=1}}));
+ for(let i=Math.floor(ox/256);i<=Math.floor((ox+W)/256);i++)for(let j=Math.floor(oy/256);j<=Math.floor((oy+H)/256);j++)jobs.push(tile1(TILES(z,i,j)).then(im=>{if(im){k.drawImage(im,i*256-ox,j*256-oy,256,256);got=1}}));
  await Promise.all(jobs);if(!got||!svg.isConnected){if(svg.isConnected)svg.insertAdjacentHTML('afterend','<small>Cần mạng để tải bản đồ.</small>');return}
  k.lineCap=k.lineJoin='round';[['#fff',13],['#fc5200',8]].forEach(([col,w])=>{k.strokeStyle=col;k.lineWidth=w;k.beginPath();X.forEach((v,i)=>k[i?'lineTo':'moveTo'](v-ox,Y[i]-oy));k.stroke()});
  [[0,'#22b84c'],[g.length-1,'#e5342b']].forEach(([i,col])=>{k.fillStyle=col;k.strokeStyle='#fff';k.lineWidth=4;k.beginPath();k.arc(X[i]-ox,Y[i]-oy,12,0,7);k.fill();k.stroke()});
- svg.replaceWith(c);c.insertAdjacentHTML('afterend','<small>© OpenStreetMap, © CARTO</small>')}
+ svg.replaceWith(c);c.insertAdjacentHTML('afterend','<small>© OpenStreetMap</small>')}
 const det0=detail,sum0=summary;
 detail=(i,...a)=>{det0(i,...a);mapInto(me().log[i])};
 summary=(x,...a)=>{sum0(x,...a);mapInto(x)};
 render();sync(1);
 
 /* ===== Đăng nhập: chỉ Google ===== */
+A.guest=()=>{try{localStorage.setItem('nhip_guest','1')}catch{}mclose();if(!me().log.length)onboard()};
 A.login=()=>{const cid=GOOGLE_CLIENT_ID||localStorage.getItem('nhip_cid');
- modal('Đăng nhập','<div class="sub">Đăng nhập bằng Google để lưu và đồng bộ chỉ số riêng của bạn.</div><div id="gbtn" style="display:flex;justify-content:center;margin:18px 0 8px">'+(cid?'':'<div class="sub">Chưa cấu hình Google Client ID trong app (xem hướng dẫn).</div>')+'</div><button class="lnk" style="width:100%;margin-top:6px" data-a="mclose">Dùng không cần tài khoản</button>');
+ modal('Đăng nhập','<div class="sub">Đăng nhập bằng Google để lưu và đồng bộ chỉ số riêng của bạn.</div><div id="gbtn" style="display:flex;justify-content:center;margin:18px 0 8px">'+(cid?'':'<div class="sub">Chưa cấu hình Google Client ID trong app (xem hướng dẫn).</div>')+'</div><button class="chip" style="width:100%;margin-top:6px;min-height:46px" data-a="guest">Dùng không cần tài khoản</button><div class="sub" style="text-align:center;margin-top:8px">Dữ liệu chỉ lưu trên máy này, có thể đăng nhập sau trong Cài đặt.</div>');
  if(cid)gis().then(()=>{google.accounts.id.initialize({client_id:cid,callback:onCred});google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',text:'continue_with',locale:'vi',width:280})}).catch(()=>{$('#gbtn').innerHTML='<div class="sub">Không tải được Google. Hãy mở bằng Chrome/Safari.</div>'})};
+
+if(!sess()&&!ls('nhip_guest')&&!me().email&&!me().log.length)setTimeout(A.login,500);
 
 /* ===== Chia sẻ ngày: trên web hiện bảng chia sẻ giống điện thoại ===== */
 A.dsend=()=>{if(navigator.canShare?.({files:[shot]}))return navigator.share({files:[shot]}).catch(()=>{});
