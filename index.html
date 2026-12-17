@@ -354,6 +354,9 @@ nav button.on,:root[data-theme=dark] nav button.on{background:color-mix(in srgb,
 :root :is(.c1,.c2,.c3,.c4) small,:root[data-theme=dark] :is(.c1,.c2,.c3,.c4) small{color:var(--sub)}
 :root :is(.c1,.c2,.c3,.c4) .ti,:root[data-theme=dark] :is(.c1,.c2,.c3,.c4) .ti{background:color-mix(in srgb,var(--ex) 16%,transparent);color:var(--ex);box-shadow:none;filter:none}
 :root :is(.c1,.c2,.c3,.c4) .pl{background:var(--c2);color:var(--tx)}
+html{min-height:100%}body{min-height:100vh;min-height:100dvh}
+main,#sb,.lw{max-width:600px;width:100%}nav{max-width:576px}
+.map{width:100%;height:auto;display:block;border-radius:16px}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>function applyTheme(){let t='auto';try{t=localStorage.getItem('nhip_theme')||'dark'}catch{}const d=t=='dark'||t=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]')?.setAttribute('content',d?'#0d0f17':'#eef0f8')}applyTheme();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme)</script><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head><body>
 <main id="app"></main>
 <nav id="nav"></nav>
@@ -709,7 +712,7 @@ async function cam(){if(measuring)return;measuring=true;const msg=$('#msg');let 
   else{const bpm=Math.round(60000/m);msg.textContent='Kết quả ước tính: '+bpm+' bpm';me().log.unshift({at:Date.now(),type:'Đo nhịp tim',bpm});save();if(ui.tab==2){render();$('#msg').textContent='Kết quả ước tính: '+bpm+' bpm'}}
  }catch{msg.textContent='Không mở được camera. Cần mở app qua https và cho phép camera.'}
  st&&st.getTracks().forEach(t=>t.stop());measuring=false}
-async function ble(){try{const d=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]}),ch=await(await(await d.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+async function ble(){if(!navigator.bluetooth)return toast('Trình duyệt này không hỗ trợ Bluetooth (iPhone chưa được). Hãy dùng Chrome trên Android.');try{const d=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]}),ch=await(await(await d.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
  await ch.startNotifications();ch.addEventListener('characteristicvaluechanged',e=>{const x=e.target.value;hr=x.getUint8(0)&1?x.getUint16(1,true):x.getUint8(1);hrAt=Date.now()});d.addEventListener('gattserverdisconnected',()=>{hrAt=0;const b=$('#ble');if(b)b.textContent='Đai Bluetooth';toast('Đai nhịp tim đã ngắt kết nối')});const b=$('#ble');if(b)b.textContent='✓ '+d.name}
  catch{toast('Không kết nối được. Cần Chrome (Android hoặc máy tính) và đai tim Bluetooth chuẩn.')}}
 
@@ -743,6 +746,7 @@ const A={
  rvd:d=>{ui.dayBack=+d.m||0;rvDay(+d.t)},
  rvdetail:d=>{ui.back=()=>rvDay(ui.rdt);detail(+d.i)},
  start:d=>start(+d.i==11?custom():PLANS[+d.i]),
+ detail:d=>detail(+d.i),hist,cam,ble,
  custom:()=>{const v=['on','off','n'].map(k=>Math.round(+$('#c_'+k).value));if(!(v[0]>=5&&v[0]<=600&&v[1]>=0&&v[1]<=600&&v[2]>=1&&v[2]<=50))return toast('Tập 5–600 giây, nghỉ 0–600 giây, 1–50 hiệp');try{localStorage.setItem('nhip_custom',JSON.stringify(v))}catch{}const p=PLANS[11];[p[6],p[7],p[8]]=v;start(p)},
  
  settings:()=>modal('Cài đặt',setHtml()),
@@ -758,11 +762,11 @@ const A={
  voice:d=>{try{localStorage.setItem('nhip_voice',d.v)}catch{}A.settings()},
  theme:d=>{try{localStorage.setItem('nhip_theme',d.v)}catch{}applyTheme();render();A.settings()},sync:()=>sync(),
  synccfg:()=>{const u=prompt('Địa chỉ máy chủ (https://...workers.dev):',base());if(u===null)return;if(u.trim()&&!/^https:\/\//.test(u.trim()))return toast('Địa chỉ phải bắt đầu bằng https://');const c=prompt('Google Client ID (...apps.googleusercontent.com):',localStorage.getItem('nhip_cid')||'');if(c===null)return;localStorage.setItem('nhip_sync',u.trim());localStorage.setItem('nhip_cid',c.trim());toast('Đã lưu cấu hình')},
- login:async()=>{const cid=localStorage.getItem('nhip_cid');if(!cid||!base()){toast('Cần cài máy chủ và Google Client ID trước');return A.synccfg()}
+ login:async()=>{let cid=GOOGLE_CLIENT_ID||localStorage.getItem('nhip_cid');if(!cid){cid=(prompt('Dán Google Client ID (chỉ cần làm 1 lần):')||'').trim();if(!cid)return;if(!cid.endsWith('.apps.googleusercontent.com'))return toast('Client ID phải kết thúc bằng .apps.googleusercontent.com');localStorage.setItem('nhip_cid',cid)}
   modal('Đăng nhập','<div class="sub">Đăng nhập bằng Gmail để lưu chỉ số riêng và xem tiến độ người thân.</div><div id="gbtn" style="display:flex;justify-content:center;margin:16px 0"></div>');
   try{await gis();google.accounts.id.initialize({client_id:cid,callback:onCred});google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',text:'signin_with',locale:'vi',width:280})}catch{toast('Không tải được Google. Kiểm tra mạng.')}},
  logout:()=>{const t=sess(),u=db.users.find(x=>x.email==t?.email);localStorage.removeItem('nhip_sess');FAM={members:[],pending:[]};
-  if(u&&confirm('Xoá dữ liệu của '+t.email+' khỏi máy này? (Dữ liệu trên máy chủ vẫn còn)')){if(db.users.length>1)db.users.splice(db.users.indexOf(u),1);else db.users[0]={name:'Tôi',age:30,kg:60,cm:0,log:[],vals:[]};db.cur=0}
+  if(u&&base()&&confirm('Xoá dữ liệu của '+t.email+' khỏi máy này? (Dữ liệu trên máy chủ vẫn còn)')){if(db.users.length>1)db.users.splice(db.users.indexOf(u),1);else db.users[0]={name:'Tôi',age:30,kg:60,cm:0,log:[],vals:[]};db.cur=0}
   save();mclose();render();toast('Đã đăng xuất')},
  facc:async d=>{try{await api('/accept','POST',{email:d.e});await acctSync(true)}catch{toast('Lỗi kết nối')}},
  fdec:async d=>{try{await api('/decline','POST',{email:d.e});await refFam()}catch{toast('Lỗi kết nối')}},
@@ -846,13 +850,17 @@ const sess=()=>{try{return JSON.parse(localStorage.getItem('nhip_sess'))}catch{r
 const api=async(p,m='GET',b)=>{const t=sess(),r=await fetch(base()+p,{method:m,headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t.token}:{})},body:b?JSON.stringify(b):undefined});if(r.status==401&&t&&p!='/login')localStorage.removeItem('nhip_sess');if(!r.ok)throw 0;return r.json()};
 const mySum=()=>{const u=me(),M=byDay(),l=u.log.find(x=>x.sec);return{name:u.name,g:G(u),today:M[new Date().toDateString()]||{kc:0,mi:0,km:0},week:days(7).map(x=>Math.round((M[x.toDateString()]||{kc:0}).kc)),streak:streaks()[0],last:l?{type:l.type,km:l.km||0,min:Math.round(l.sec/60),at:l.at}:null}};
 const refFam=async()=>{try{FAM=await api('/family');if(ui.tab==3)render()}catch{}};
-const acctSync=async quiet=>{if(syncing||S)return;syncing=true;
+const acctSync=async quiet=>{if(!base()){quiet||toast('Đã đăng nhập. Đồng bộ giữa các máy cần máy chủ.');return}if(syncing||S)return;syncing=true;
  try{const lu=me(),r=await api('/me');if(r.profile&&Array.isArray(r.profile.log)){r.profile.name=lu.name;merge({users:[lu]},{users:[r.profile]})}
   await api('/me','PUT',{profile:lu,sum:mySum()});save();await refFam();render();quiet||toast('Đã đồng bộ')}catch{quiet||toast('Đồng bộ thất bại. Kiểm tra mạng và địa chỉ máy chủ.')}syncing=false};
 const sync=quiet=>sess()?acctSync(quiet):(quiet||toast('Hãy đăng nhập Google để đồng bộ'));
+// Dán Client ID vào đây thì người dùng không phải nhập gì
+const GOOGLE_CLIENT_ID='';
 const gis=()=>new Promise((ok,no)=>{if(window.google?.accounts)return ok();const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=ok;e.onerror=no;document.head.appendChild(e)});
 const bind=a=>{let u=db.users.find(x=>x.email==a.email);if(!u){const c=me();if(!c.email&&(!c.log.length||confirm('Gắn dữ liệu đang có của '+c.name+' vào tài khoản '+a.email+'?')))u=c;else{u={name:a.name||a.email,age:30,kg:60,cm:0,log:[],vals:[{at:Date.now(),k:'wg',v:60}]};db.users.push(u)}u.email=a.email;if(u.name=='Tôi')u.name=a.name||u.name}db.cur=db.users.indexOf(u);save()};
-const onCred=async r=>{try{const a=await api('/login','POST',{credential:r.credential});localStorage.setItem('nhip_sess',JSON.stringify(a));bind(a);mclose();await acctSync(true);render();toast('Đã đăng nhập '+a.email)}catch{toast('Đăng nhập thất bại. Kiểm tra Client ID và địa chỉ máy chủ.')}};
+/* Không có máy chủ: đọc tên và email ngay trên máy (chỉ để hiển thị, không dùng để phân quyền) */
+const readCred=t=>{const p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return{email:p.email,name:p.name}};
+const onCred=async r=>{try{const a=base()?await api('/login','POST',{credential:r.credential}):readCred(r.credential);localStorage.setItem('nhip_sess',JSON.stringify(a));bind(a);mclose();await acctSync(true);render();toast('Đã đăng nhập '+a.email)}catch{toast('Đăng nhập thất bại. Kiểm tra Client ID và địa chỉ máy chủ.')}};
 const acctHtml=()=>{const t=sess(),u=me();return`<div class="card"><div class="row" style="gap:14px">${av(u,52)}<div style="flex:1;min-width:0"><b style="font-size:18px">${esc(t?t.name:u.name)}</b><div class="sub" style="overflow:hidden;text-overflow:ellipsis">${t?esc(t.email):'Dữ liệu chỉ lưu trên máy này'}</div></div></div>${t?'<button class="chip" style="width:100%;margin-top:14px;color:var(--rd)" data-a="logout">Đăng xuất</button>':'<button class="pri" style="width:100%;margin-top:14px;min-height:48px;font-size:16px" data-a="login">Đăng nhập với Google</button>'}</div>`};
 const famHtml=()=>{if(!sess())return'';return`<div class="gt">Gia đình</div><div class="group">${FAM.pending.map(e=>`<div><span>${esc(e)} mời bạn<br><small>Xem tiến độ của nhau</small></span><span class="row" style="flex:none"><button class="chip" data-a="facc" data-e="${esc(e)}">Chấp nhận</button><button class="chip" data-a="fdec" data-e="${esc(e)}">Từ chối</button></span></div>`).join('')}${FAM.members.map(m=>`<button data-a="fview" data-e="${esc(m.email)}"><span class="row">${m.sum?mini((m.sum.today.kc||0)/(m.sum.g?.gk||400)):''}${esc(m.sum?.name||m.email)}</span><span class="sub">${m.sum?N(m.sum.today.kc)+' kcal ›':'›'}</span></button>`).join('')}<button class="act" data-a="finv">＋ Mời người thân</button></div>`};
 {const t=sess();if(t){const i=db.users.findIndex(x=>x.email==t.email);if(i>=0)db.cur=i}}
@@ -931,5 +939,19 @@ A.dshare=()=>{const ds=new Date(ui.rdt).toDateString(),x=me().log.filter(v=>v.se
 /* Calo: chạy và đi bộ theo công thức ACSM, đạp xe theo tốc độ; không có quãng đường thì theo MET */
 function kcalOf(type,met,kg,sec,km){const min=sec/60;if(km>.05&&min>0){const run=/Chạy|Tempo|Interval/.test(type);if(run||/Đi bộ/.test(type))return(3.5*min+(run?.2:.1)*km*1000)*kg/200;
  if(/Đạp xe/.test(type)){const v=km/sec*3600;met=v<16?4:v<19?6.8:v<22?8:v<26?10:12}}return met*kg*sec/3600}
+/* Bản đồ nền + đường đi; không tải được bản đồ thì giữ hình đường đi */
+async function mapInto(x){const g=x?.geo||[],svg=$('#sb svg[viewBox="-10 -10 300 300"]');if(g.length<2||!svg)return;
+ const W=700,H=520,c=document.createElement('canvas'),k=c.getContext('2d');c.width=W;c.height=H;c.className='map';
+ const mx=(o,z)=>(o+180)/360*256*2**z,my=(a,z)=>(1-Math.asinh(Math.tan(a*Math.PI/180))/Math.PI)/2*256*2**z;let z=17,X,Y;
+ do{X=g.map(p=>mx(p[1],z));Y=g.map(p=>my(p[0],z))}while((Math.max(...X)-Math.min(...X)>W-100||Math.max(...Y)-Math.min(...Y)>H-100)&&--z>2);
+ const ox=(Math.max(...X)+Math.min(...X)-W)/2,oy=(Math.max(...Y)+Math.min(...Y)-H)/2,jobs=[];let got=0;
+ for(let i=Math.floor(ox/256);i<=Math.floor((ox+W)/256);i++)for(let j=Math.floor(oy/256);j<=Math.floor((oy+H)/256);j++)jobs.push(tile1(`https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${i}/${j}.png`).then(im=>{if(im){k.drawImage(im,i*256-ox,j*256-oy,256,256);got=1}}));
+ await Promise.all(jobs);if(!got||!svg.isConnected){if(svg.isConnected)svg.insertAdjacentHTML('afterend','<small>Cần mạng để tải bản đồ.</small>');return}
+ k.lineCap=k.lineJoin='round';[['#fff',13],['#fc5200',8]].forEach(([col,w])=>{k.strokeStyle=col;k.lineWidth=w;k.beginPath();X.forEach((v,i)=>k[i?'lineTo':'moveTo'](v-ox,Y[i]-oy));k.stroke()});
+ [[0,'#22b84c'],[g.length-1,'#e5342b']].forEach(([i,col])=>{k.fillStyle=col;k.strokeStyle='#fff';k.lineWidth=4;k.beginPath();k.arc(X[i]-ox,Y[i]-oy,12,0,7);k.fill();k.stroke()});
+ svg.replaceWith(c);c.insertAdjacentHTML('afterend','<small>© OpenStreetMap, © CARTO</small>')}
+const det0=detail,sum0=summary;
+detail=(i,...a)=>{det0(i,...a);mapInto(me().log[i])};
+summary=(x,...a)=>{sum0(x,...a);mapInto(x)};
 render();sync(1);
 </script></body></html>
